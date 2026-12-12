@@ -21,6 +21,5 @@ The website includes the following sections:
 
 - `index.html` - Main portfolio page
 - `content.md` - Content plan used before building the HTML
-- `images/wayne.jpg` - Image used in the intro section
 - `styles.css` - CSS file
 - `ACCESSIBILITY.md` - Accessibility audit results

@@ -20,8 +20,9 @@
 
     --radius: 0.55rem;
     --gutter: 1.25rem;
-    --card-gap: 1rem;
-    --card-width: 86%;
+
+    --card-gap: 0.75rem;
+    --card-width: 88%;
 
     font-family: system-ui, -apple-system, BlinkMacSystemFont,
         "Segoe UI", sans-serif;
@@ -67,6 +68,10 @@ body {
     margin: 0;
     background: var(--background);
     color: var(--text);
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
 }
 
 [hidden] {
@@ -123,23 +128,32 @@ h3 {
 
 .visually-hidden {
     position: absolute;
+
     width: 1px;
     height: 1px;
+
     padding: 0;
     margin: -1px;
+
     overflow: hidden;
     clip-path: inset(50%);
+
     white-space: nowrap;
     border: 0;
 }
 
 .skip-link {
     position: absolute;
+
     top: 0.5rem;
     left: 0.5rem;
+
     z-index: 10;
+
     transform: translateY(-200%);
+
     padding: 0.75rem 1rem;
+
     background: var(--accent);
     color: var(--accent-text);
 }
@@ -165,9 +179,12 @@ h3 {
 .header-inner {
     display: flex;
     flex-wrap: wrap;
+
     align-items: center;
     justify-content: space-between;
+
     gap: 0.6rem 1rem;
+
     padding-block: 1rem;
 }
 
@@ -186,8 +203,11 @@ h3 {
 .nav-list {
     display: flex;
     flex-wrap: wrap;
+
     gap: 0.15rem 1rem;
+
     list-style: none;
+
     padding: 0;
     margin: 0;
 }
@@ -196,7 +216,9 @@ h3 {
 .theme-toggle {
     display: inline-flex;
     align-items: center;
+
     min-height: 44px;
+
     font-size: 0.9rem;
 }
 
@@ -211,16 +233,29 @@ h3 {
     text-decoration: underline;
 }
 
+
+/* Theme toggle */
+
 .theme-toggle {
+    min-width: 100px;
+
+    justify-content: center;
+
     border: 1px solid var(--control-line);
     border-radius: var(--radius);
+
     color: var(--text);
     background: transparent;
+
     padding: 0.35rem 0.75rem;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
 
-.theme-toggle:hover,
-.arrow-button:not(:disabled):hover {
+.theme-toggle:hover {
     background: var(--accent);
     color: var(--accent-text);
     border-color: var(--accent);
@@ -239,9 +274,11 @@ h3 {
 
 .eyebrow {
     color: var(--muted);
+
     font-size: 0.85rem;
     font-weight: 550;
     letter-spacing: 0.025em;
+
     margin-bottom: 1.15rem;
 }
 
@@ -249,13 +286,16 @@ h3 {
     font-size: clamp(3rem, 8.5vw, 6.25rem);
     letter-spacing: -0.065em;
     line-height: 1.03;
+
     margin-bottom: 1rem;
 }
 
 .hero-subtitle {
     font-size: clamp(1.2rem, 3vw, 1.7rem);
     line-height: 1.4;
+
     color: var(--muted);
+
     margin-bottom: 1.15rem;
 }
 
@@ -268,7 +308,9 @@ h3 {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
+
     gap: 0.65rem 1.4rem;
+
     margin-top: 1.7rem;
 }
 
@@ -279,14 +321,21 @@ h3 {
 
 .button {
     display: inline-flex;
+
     align-items: center;
     justify-content: center;
+
     gap: 0.65rem;
+
     min-height: 46px;
+
     padding: 0.7rem 1.1rem;
+
     border-radius: var(--radius);
+
     font-weight: 650;
     font-size: 0.95rem;
+
     text-decoration: none;
 }
 
@@ -303,8 +352,11 @@ h3 {
 .case-link {
     display: inline-flex;
     align-items: center;
+
     gap: 0.4rem;
+
     min-height: 44px;
+
     font-size: 0.95rem;
     font-weight: 600;
 }
@@ -321,7 +373,9 @@ h3 {
 
 .page-section {
     padding-block: clamp(2.5rem, 6vw, 4.5rem);
+
     border-top: 1px solid var(--line);
+
     scroll-margin-top: 1rem;
 }
 
@@ -330,12 +384,7 @@ h3 {
 }
 
 .section-heading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
-    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
 }
 
 .section-heading h2 {
@@ -352,130 +401,236 @@ h3 {
    PROJECT CAROUSEL
    ======================================== */
 
-.carousel-controls {
-    display: flex;
-    gap: 0.55rem;
-    flex-shrink: 0;
+.project-carousel {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    align-items: center;
+
+    gap: 0.75rem;
 }
 
-.arrow-button {
-    width: 46px;
-    height: 46px;
-    padding: 0;
 
+/* Carousel navigation arrows */
+
+.arrow-button {
     display: grid;
     place-items: center;
 
-    border: 1px solid var(--control-line);
-    border-radius: var(--radius);
+    width: 44px;
+    height: 44px;
 
-    color: var(--text);
-    background: transparent;
+    padding: 0;
 
-    font-size: 1.35rem;
+    border: 0;
+    border-radius: 50%;
+
+    background: var(--accent);
+    color: var(--accent-text);
+
+    font-size: 1.3rem;
     line-height: 1;
+
+    transition:
+        transform 0.2s ease,
+        opacity 0.2s ease;
+}
+
+.arrow-button:not(:disabled):hover {
+    transform: scale(1.08);
 }
 
 .arrow-button:disabled {
-    opacity: 0.42;
+    opacity: 0.35;
     cursor: default;
 }
 
+.previous-button {
+    grid-column: 1;
+    grid-row: 2;
 
-/* Horizontally scrolling project container */
+    justify-self: end;
+}
+
+.next-button {
+    grid-column: 2;
+    grid-row: 2;
+
+    justify-self: start;
+}
+
+
+/* Horizontally scrolling project track */
 
 .project-track {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: var(--card-width);
+    grid-column: 1 / -1;
+    grid-row: 1;
 
+    display: flex;
     align-items: stretch;
+
     gap: var(--card-gap);
+
+    min-width: 0;
 
     list-style: none;
 
+    margin: 0;
+    padding: 0.75rem 0 1rem;
+
     overflow-x: auto;
     overscroll-behavior-inline: contain;
+
     scroll-snap-type: x mandatory;
 
-    margin: 0;
-    padding: 0.35rem 0.25rem 1rem;
-
     scrollbar-color: var(--dim-grey) var(--background);
-    scrollbar-width: auto;
+}
+
+
+/* Space at either end allows the first and last
+   project cards to be centered. */
+
+.project-track::before,
+.project-track::after {
+    content: "";
+
+    flex: 0 0 max(
+        0px,
+        calc(
+            (100% - var(--card-width)) / 2
+            - var(--card-gap)
+        )
+    );
+}
+
+
+/* Hide the scrollbar when JavaScript navigation
+   is available. Native scrolling still works. */
+
+.project-carousel.is-enhanced .project-track {
+    scrollbar-width: none;
+}
+
+.project-carousel.is-enhanced .project-track::-webkit-scrollbar {
+    display: none;
 }
 
 
 /* Individual project cards */
 
 .project-card {
+    display: flex;
+
+    flex: 0 0 var(--card-width);
+
     min-width: 0;
 
-    scroll-snap-align: start;
-    scroll-margin-inline-start: 0.25rem;
-
-    background: var(--surface);
-    border-radius: var(--radius);
-    padding: clamp(1.25rem, 3vw, 2rem);
+    scroll-snap-align: center;
 }
 
 .project-card article {
     display: flex;
     flex-direction: column;
-    height: 100%;
-    min-height: 16rem;
+
+    flex: 1;
+
+    min-width: 0;
+    min-height: 22rem;
+
+    padding: clamp(1.1rem, 2vw, 1.6rem);
+
+    background: var(--surface);
+    border-radius: var(--radius);
+
+    transform-origin: center;
+
+    transition:
+        transform 0.35s ease,
+        background-color 0.25s ease;
 }
+
+
+/* Centered card */
+
+.project-carousel.is-enhanced
+.project-card[data-distance="0"] article {
+    transform: scale(1);
+}
+
+
+/* Cards immediately next to the centered card */
+
+.project-carousel.is-enhanced
+.project-card[data-distance="1"] article {
+    transform: scale(0.94);
+}
+
+
+/* Cards farther away from the centered card */
+
+.project-carousel.is-enhanced
+.project-card[data-distance="2"] article {
+    transform: scale(0.87);
+}
+
+
+/* Keep keyboard-focused content at full size */
+
+.project-carousel.is-enhanced
+.project-card:focus-within article {
+    transform: scale(1);
+}
+
+
+/* Project card content */
 
 .project-type {
     color: var(--muted);
-    font-size: 0.82rem;
+
+    font-size: 0.8rem;
     font-weight: 600;
-    margin-bottom: 1.25rem;
+
+    margin-bottom: 1.15rem;
 }
 
 .project-card h3 {
-    font-size: clamp(1.25rem, 2.4vw, 1.65rem);
-    margin-bottom: 0.8rem;
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+
+    line-height: 1.25;
+
+    margin-bottom: 0.9rem;
 }
 
 .project-card article > p:not(.project-type) {
+    font-size: 0.95rem;
+    line-height: 1.65;
+
     margin-bottom: 1rem;
+
+    overflow-wrap: anywhere;
 }
 
 .case-link {
     margin-top: auto;
+
     align-self: flex-start;
+
     color: var(--text);
-}
 
-
-/* Carousel status and instructions */
-
-.carousel-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-
-    gap: 0.35rem 1rem;
-
-    color: var(--muted);
-    font-size: 0.85rem;
-    margin-top: 0.35rem;
-}
-
-.carousel-footer p {
-    margin: 0;
+    font-size: 0.9rem;
 }
 
 
 /* ========================================
-   EXPERIENCE
+   PROFESSIONAL EXPERIENCE
    ======================================== */
 
 .experience-item {
     display: grid;
+
     gap: 0.75rem;
+
     padding-block: 1.4rem;
 }
 
@@ -520,6 +675,7 @@ h3 {
 
 .skills-grid {
     display: grid;
+
     gap: 1.6rem;
 }
 
@@ -529,12 +685,14 @@ h3 {
 
 .skills-grid ul {
     list-style: none;
+
     margin: 0;
     padding: 0;
 }
 
 .skills-grid li {
     padding-block: 0.15rem;
+
     color: var(--muted);
 }
 
@@ -545,9 +703,12 @@ h3 {
 
 .contact-links {
     display: flex;
+
     align-items: center;
     flex-wrap: wrap;
+
     gap: 0.8rem 1.3rem;
+
     font-style: normal;
 }
 
@@ -558,6 +719,7 @@ h3 {
 
 .site-footer {
     display: flex;
+
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
@@ -565,9 +727,11 @@ h3 {
     gap: 1rem;
 
     border-top: 1px solid var(--line);
+
     padding-block: 1.5rem;
 
     font-size: 0.9rem;
+
     color: var(--muted);
 }
 
@@ -578,7 +742,9 @@ h3 {
 .site-footer a {
     display: inline-flex;
     align-items: center;
+
     gap: 0.35rem;
+
     min-height: 44px;
 }
 
@@ -586,9 +752,6 @@ h3 {
 /* ========================================
    CASE STUDY PAGES
    ======================================== */
-
-/* Case study pages use the same typography,
-   spacing, colors, and navigation. */
 
 .case-main {
     max-width: 59rem;
@@ -601,46 +764,59 @@ h3 {
 .back-link {
     display: inline-flex;
     align-items: center;
+
     gap: 0.5rem;
+
     min-height: 44px;
+
     margin-bottom: 2rem;
+
     color: var(--muted);
 }
 
 .case-hero h1 {
     font-size: clamp(2.35rem, 6vw, 4.5rem);
+
     letter-spacing: -0.055em;
+
     margin-bottom: 1.2rem;
 }
 
 .case-lead {
     font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+
     max-width: 62ch;
 }
 
 .case-meta {
     display: grid;
+
     gap: 1rem;
+
     margin: 2rem 0 0;
 }
 
 .case-meta dt {
     color: var(--muted);
+
     font-size: 0.85rem;
 }
 
 .case-meta dd {
     margin: 0.25rem 0 0;
+
     font-weight: 600;
 }
 
 .case-section {
     padding-block: 2rem;
+
     border-top: 1px solid var(--line);
 }
 
 .case-section h2 {
     font-size: clamp(1.55rem, 3vw, 2rem);
+
     margin-bottom: 1rem;
 }
 
@@ -653,42 +829,55 @@ h3 {
 }
 
 .process-steps {
+    display: grid;
+
+    gap: 0.75rem;
+
     list-style: none;
+
     padding: 0;
     margin: 0;
-
-    display: grid;
-    gap: 0.75rem;
 }
 
 .process-steps li {
     background: var(--surface);
+
     border-radius: var(--radius);
+
     padding: 1.1rem;
+
     margin: 0;
 }
 
 .process-steps strong {
     display: block;
+
     margin-bottom: 0.35rem;
 }
 
 .process-steps .step-number {
-    color: var(--muted);
-    font-size: 0.8rem;
     display: block;
+
+    color: var(--muted);
+
+    font-size: 0.8rem;
+
     margin-bottom: 0.5rem;
 }
 
 .process-figure figcaption {
     font-size: 0.88rem;
+
     color: var(--muted);
+
     margin-top: 0.8rem;
+
     max-width: 70ch;
 }
 
 .case-next {
     padding-block: 2rem 3rem;
+
     border-top: 1px solid var(--line);
 }
 
@@ -704,7 +893,7 @@ h3 {
 
     :root {
         --gutter: 2rem;
-        --card-width: calc((100% - var(--card-gap)) / 1.65);
+        --card-width: 70%;
     }
 
     .skills-grid,
@@ -713,8 +902,30 @@ h3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .project-card article {
-        min-height: 17rem;
+
+    /* Move the navigation arrows to the sides. */
+
+    .project-carousel.is-enhanced {
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+    }
+
+    .project-carousel.is-enhanced .project-track {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .previous-button {
+        grid-column: 1;
+        grid-row: 1;
+
+        justify-self: center;
+    }
+
+    .next-button {
+        grid-column: 3;
+        grid-row: 1;
+
+        justify-self: center;
     }
 
 }
@@ -725,12 +936,14 @@ h3 {
 @media (min-width: 48rem) {
 
     :root {
-        --card-width: calc((100% - var(--card-gap)) / 2.15);
+        --card-width: 46%;
     }
 
     .header-inner nav {
         order: 0;
+
         width: auto;
+
         margin-left: auto;
     }
 
@@ -742,12 +955,19 @@ h3 {
     .about-layout,
     .contact-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 2fr);
+
         gap: 2rem;
     }
 
     .contact-layout {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        grid-template-columns:
+            minmax(0, 2fr)
+            minmax(0, 1fr);
+
         align-items: center;
     }
 
@@ -768,8 +988,8 @@ h3 {
 
     :root {
         --gutter: 3rem;
-        --card-gap: 1.25rem;
-        --card-width: calc((100% - 2 * var(--card-gap)) / 2.75);
+        --card-gap: 0.85rem;
+        --card-width: 31%;
     }
 
     .header-inner {
@@ -786,18 +1006,44 @@ h3 {
     }
 
     .project-card article {
-        min-height: 17.5rem;
+        min-height: 23rem;
+    }
+
+}
+
+
+/* Breakpoint 4: 1280px */
+
+@media (min-width: 80rem) {
+
+    :root {
+        --card-gap: 0.65rem;
+
+        --card-width: calc(
+            (100% - 4 * var(--card-gap)) / 5
+        );
+    }
+
+    .project-card article {
+        min-height: 24rem;
+
+        padding: 1rem;
+    }
+
+    .project-card h3 {
+        font-size: 1.15rem;
+    }
+
+    .project-card article > p:not(.project-type) {
+        font-size: 0.9rem;
     }
 
 }
 
 
 /* ========================================
-   ADDITIONAL ACCESSIBILITY PREFERENCES
+   ACCESSIBILITY PREFERENCES
    ======================================== */
-
-
-/* Respect reduced motion preferences */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -805,16 +1051,22 @@ h3 {
         scroll-behavior: auto;
     }
 
+    body,
+    .theme-toggle,
+    .project-card article,
+    .arrow-button {
+        transition: none;
+    }
+
 }
 
-
-/* Support system high contrast modes */
 
 @media (forced-colors: active) {
 
     .button,
-    .project-card,
-    .process-steps li {
+    .project-card article,
+    .process-steps li,
+    .arrow-button {
         border: 1px solid CanvasText;
     }
 

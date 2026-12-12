@@ -1,4 +1,5 @@
 (() => {
+
     'use strict';
 
 
@@ -6,38 +7,50 @@
     // LIGHT AND DARK MODE
     // ========================================
 
-    // Keep the visitor's theme preference across pages
-    // when local storage is available.
-
     const root = document.documentElement;
     const themeButton = document.querySelector('.theme-toggle');
 
     let theme = 'dark';
 
+
+    // Retrieve the user's previously selected theme.
+
     try {
+
         if (localStorage.getItem('theme') === 'light') {
             theme = 'light';
         }
+
     } catch {
-        // The default theme still works if storage is blocked.
+
+        // Use dark mode if local storage is unavailable.
+
     }
 
 
-    // Apply the current theme.
+    // Apply the current theme and update the button text.
 
     function applyTheme(value) {
+
         theme = value;
+
         root.dataset.theme = value;
 
         if (themeButton) {
-            themeButton.setAttribute(
-                'aria-pressed',
-                String(value === 'light')
-            );
+
+            themeButton.textContent =
+                value === 'light' ? 'Dark mode' : 'Light mode';
+
+            themeButton.removeAttribute('aria-pressed');
 
             themeButton.hidden = false;
+
         }
+
     }
+
+
+    // Apply the saved or default theme.
 
     applyTheme(theme);
 
@@ -45,17 +58,29 @@
     // Switch between light and dark mode.
 
     if (themeButton) {
+
         themeButton.addEventListener('click', () => {
 
-            applyTheme(theme === 'dark' ? 'light' : 'dark');
+            const newTheme =
+                theme === 'dark' ? 'light' : 'dark';
+
+            applyTheme(newTheme);
+
+
+            // Save the selected theme.
 
             try {
-                localStorage.setItem('theme', theme);
+
+                localStorage.setItem('theme', newTheme);
+
             } catch {
-                // Local storage is optional.
+
+                // The theme still works without local storage.
+
             }
 
         });
+
     }
 
 
@@ -63,203 +88,362 @@
     // PROJECT CAROUSEL
     // ========================================
 
-    // The carousel is a horizontally scrollable list
-    // without JavaScript.
-    //
-    // Buttons supplement native touch, trackpad,
-    // scrollbar, and keyboard scrolling.
+    function initializeCarousel() {
 
-    const track = document.querySelector('#project-track');
-    const controls = document.querySelector('.carousel-controls');
-    const previous = document.querySelector('[data-prev]');
-    const next = document.querySelector('[data-next]');
-    const status = document.querySelector('.carousel-status');
+        const carousel = document.querySelector('.project-carousel');
+        const track = document.querySelector('#project-track');
+
+        const previousButton = document.querySelector('[data-prev]');
+        const nextButton = document.querySelector('[data-next]');
 
 
-    // Stop if the current page does not contain a carousel.
+        // Stop if the current page does not contain a carousel.
 
-    if (!track || !controls || !previous || !next || !status) {
-        return;
-    }
-
-
-    // Collect all project cards.
-
-    const cards = Array.from(
-        track.querySelectorAll('.project-card')
-    );
-
-
-    // Check the visitor's reduced-motion preference.
-
-    const reducedMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-    );
-
-    const tolerance = 3;
-
-    let frame = 0;
-
-
-    // ========================================
-    // UPDATE CAROUSEL CONTROLS
-    // ========================================
-
-    function updateControls() {
-
-        const maxScroll = Math.max(
-            0,
-            track.scrollWidth - track.clientWidth
-        );
-
-
-        // Disable the previous button at the beginning.
-
-        previous.disabled = track.scrollLeft <= tolerance;
-
-
-        // Disable the next button at the end.
-
-        next.disabled = track.scrollLeft >= maxScroll - tolerance;
-
-
-        // Determine which cards are fully visible.
-
-        const viewport = track.getBoundingClientRect();
-
-        const fullyVisible = cards.map((card, index) => {
-
-            const rect = card.getBoundingClientRect();
-
-            return rect.left >= viewport.left - tolerance &&
-                rect.right <= viewport.right + tolerance
-                ? index + 1
-                : 0;
-
-        }).filter(Boolean);
-
-
-        // Update the visible project counter.
-
-        const label = fullyVisible.length > 1
-            ? `Projects ${fullyVisible[0]}–${fullyVisible[fullyVisible.length - 1]} of ${cards.length}`
-            : fullyVisible.length === 1
-                ? `Project ${fullyVisible[0]} of ${cards.length}`
-                : '';
-
-
-        // Only update the status when it changes.
-
-        if (label && status.textContent !== label) {
-            status.textContent = label;
-        }
-
-    }
-
-
-    // ========================================
-    // CAROUSEL MOVEMENT
-    // ========================================
-
-    function move(direction) {
-
-        const maxScroll = Math.max(
-            0,
-            track.scrollWidth - track.clientWidth
-        );
-
-        const origin = cards[0].offsetLeft;
-
-
-        // Calculate the scroll position of each card.
-
-        const stops = [
-            ...new Set(
-                cards.map(card =>
-                    Math.min(
-                        maxScroll,
-                        card.offsetLeft - origin
-                    )
-                )
-            )
-        ];
-
-        const current = track.scrollLeft;
-
-
-        // Find the next or previous card position.
-
-        const target = direction > 0
-            ? stops.find(stop => stop > current + tolerance)
-            : [...stops].reverse().find(
-                stop => stop < current - tolerance
-            );
-
-
-        // Scroll to the target position.
-        // Disable animated scrolling when reduced motion
-        // is enabled.
-
-        track.scrollTo({
-            left: target ?? (direction > 0 ? maxScroll : 0),
-            behavior: reducedMotion.matches ? 'instant' : 'smooth'
-        });
-
-    }
-
-
-    // ========================================
-    // EVENT LISTENERS
-    // ========================================
-
-    // Previous project button.
-
-    previous.addEventListener('click', () => move(-1));
-
-
-    // Next project button.
-
-    next.addEventListener('click', () => move(1));
-
-
-    
-
-    track.addEventListener('scroll', () => {
-
-        if (frame) {
+        if (!carousel || !track || !previousButton || !nextButton) {
             return;
         }
 
-        frame = requestAnimationFrame(() => {
 
-            frame = 0;
-            updateControls();
+        // Collect all project cards.
+
+        const cards = Array.from(
+            track.querySelectorAll('.project-card')
+        );
+
+        if (cards.length === 0) {
+            return;
+        }
+
+
+        // Check the user's motion preferences.
+
+        const reducedMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)'
+        );
+
+
+        let activeIndex = 0;
+        let scrollFrame = 0;
+        let previousWidth = 0;
+
+
+        // Enable the carousel controls.
+
+        carousel.classList.add('is-enhanced');
+
+        previousButton.hidden = false;
+        nextButton.hidden = false;
+
+
+        // ========================================
+        // CENTER A PROJECT CARD
+        // ========================================
+
+        function centerCard(index, animate = true) {
+
+            const targetIndex = Math.max(
+                0,
+                Math.min(index, cards.length - 1)
+            );
+
+            const card = cards[targetIndex];
+
+            const trackRect = track.getBoundingClientRect();
+            const cardRect = card.getBoundingClientRect();
+
+
+            // Find the center of the carousel viewport.
+
+            const trackCenter =
+                trackRect.left + track.clientWidth / 2;
+
+
+            // Find the center of the target card.
+
+            const cardCenter =
+                cardRect.left + cardRect.width / 2;
+
+
+            // Calculate how far the carousel needs to move.
+
+            const targetPosition =
+                track.scrollLeft + cardCenter - trackCenter;
+
+
+            // Keep the target position within the carousel.
+
+            const maximumScroll =
+                track.scrollWidth - track.clientWidth;
+
+            const scrollPosition = Math.max(
+                0,
+                Math.min(targetPosition, maximumScroll)
+            );
+
+
+            // Scroll to the selected project.
+
+            track.scrollTo({
+
+                left: scrollPosition,
+
+                behavior:
+                    animate && !reducedMotion.matches
+                        ? 'smooth'
+                        : 'auto'
+
+            });
+
+        }
+
+
+        // ========================================
+        // UPDATE CARD SIZES AND NAVIGATION
+        // ========================================
+
+        function updateCarousel() {
+
+            const trackRect = track.getBoundingClientRect();
+
+            const trackCenter =
+                trackRect.left + track.clientWidth / 2;
+
+            let closestIndex = 0;
+            let closestDistance = Infinity;
+
+
+            // Find the project card closest to the center.
+
+            cards.forEach((card, index) => {
+
+                const rect = card.getBoundingClientRect();
+
+                const cardCenter =
+                    rect.left + rect.width / 2;
+
+                const distance = Math.abs(
+                    trackCenter - cardCenter
+                );
+
+                if (distance < closestDistance) {
+
+                    closestDistance = distance;
+                    closestIndex = index;
+
+                }
+
+            });
+
+
+            activeIndex = closestIndex;
+
+
+            // Apply a different size depending on how far
+            // each card is from the centered project.
+
+            cards.forEach((card, index) => {
+
+                const distance = Math.abs(
+                    index - activeIndex
+                );
+
+                card.dataset.distance = String(
+                    Math.min(distance, 2)
+                );
+
+
+                // Identify the current project.
+
+                if (index === activeIndex) {
+
+                    card.setAttribute('aria-current', 'true');
+
+                } else {
+
+                    card.removeAttribute('aria-current');
+
+                }
+
+            });
+
+
+            // Disable navigation at either end.
+
+            previousButton.disabled = activeIndex === 0;
+
+            nextButton.disabled =
+                activeIndex === cards.length - 1;
+
+        }
+
+
+        // ========================================
+        // PREVIOUS AND NEXT BUTTONS
+        // ========================================
+
+        previousButton.addEventListener('click', () => {
+
+            centerCard(activeIndex - 1);
 
         });
 
-    }, { passive: true });
+
+        nextButton.addEventListener('click', () => {
+
+            centerCard(activeIndex + 1);
+
+        });
 
 
-    
+        // ========================================
+        // SCROLL EVENT
+        // ========================================
 
-    if ('ResizeObserver' in window) {
+        track.addEventListener('scroll', () => {
 
-        new ResizeObserver(updateControls).observe(track);
+            if (scrollFrame) {
+                return;
+            }
 
-    } else {
+            scrollFrame = requestAnimationFrame(() => {
 
-        window.addEventListener('resize', updateControls);
+                scrollFrame = 0;
+
+                updateCarousel();
+
+            });
+
+        }, { passive: true });
+
+
+        // ========================================
+        // KEYBOARD NAVIGATION
+        // ========================================
+
+        track.addEventListener('keydown', (event) => {
+
+            if (event.target !== track) {
+                return;
+            }
+
+            switch (event.key) {
+
+                case 'ArrowLeft':
+
+                    event.preventDefault();
+
+                    centerCard(activeIndex - 1);
+
+                    break;
+
+
+                case 'ArrowRight':
+
+                    event.preventDefault();
+
+                    centerCard(activeIndex + 1);
+
+                    break;
+
+
+                case 'Home':
+
+                    event.preventDefault();
+
+                    centerCard(0);
+
+                    break;
+
+
+                case 'End':
+
+                    event.preventDefault();
+
+                    centerCard(cards.length - 1);
+
+                    break;
+
+            }
+
+        });
+
+
+        // ========================================
+        // RESPONSIVE CAROUSEL
+        // ========================================
+
+        function handleResize() {
+
+            const currentWidth = track.clientWidth;
+
+            if (currentWidth === previousWidth) {
+                return;
+            }
+
+            previousWidth = currentWidth;
+
+
+            // Keep the current project centered
+            // when the browser window changes size.
+
+            centerCard(activeIndex, false);
+
+            updateCarousel();
+
+        }
+
+
+        // Observe changes to the carousel's width.
+
+        if ('ResizeObserver' in window) {
+
+            const resizeObserver = new ResizeObserver(
+                handleResize
+            );
+
+            resizeObserver.observe(track);
+
+        } else {
+
+            window.addEventListener('resize', handleResize);
+
+        }
+
+
+        // ========================================
+        // INITIAL CAROUSEL POSITION
+        // ========================================
+
+        // Start with the middle project on desktop.
+        // Start with the first project on smaller screens.
+
+        const startingIndex = window.matchMedia(
+            '(min-width: 64rem)'
+        ).matches
+            ? Math.floor(cards.length / 2)
+            : 0;
+
+
+        activeIndex = startingIndex;
+
+        previousWidth = track.clientWidth;
+
+        centerCard(startingIndex, false);
+
+        updateCarousel();
+
+        requestAnimationFrame(updateCarousel);
 
     }
 
+    /*
+    AI Prompt:
+    Create a scrolling carousel style display for the projects
+    */
 
-    // ========================================
-    // INITIALIZE CAROUSEL
-    // ========================================
 
-    controls.hidden = false;
-    status.hidden = false;
+    // Initialize the project carousel.
 
-    updateControls();
+    initializeCarousel();
 
 })();

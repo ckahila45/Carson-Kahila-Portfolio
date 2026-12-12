@@ -21,8 +21,8 @@
     --radius: 0.55rem;
     --gutter: 1.25rem;
 
-    --card-gap: 0.75rem;
-    --card-width: 88%;
+    --card-width: 82%;
+    --card-gap: 0.85rem;
 
     font-family: system-ui, -apple-system, BlinkMacSystemFont,
         "Segoe UI", sans-serif;
@@ -66,6 +66,7 @@ html {
 
 body {
     margin: 0;
+
     background: var(--background);
     color: var(--text);
 
@@ -102,9 +103,11 @@ h1,
 h2,
 h3 {
     margin: 0;
+
     line-height: 1.19;
     letter-spacing: -0.035em;
     font-weight: 650;
+
     overflow-wrap: anywhere;
 }
 
@@ -384,7 +387,7 @@ h3 {
 }
 
 .section-heading {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
 }
 
 .section-heading h2 {
@@ -408,11 +411,13 @@ h3 {
 
     align-items: center;
 
-    gap: 0.75rem;
+    gap: 1rem;
+
+    width: 100%;
 }
 
 
-/* Carousel navigation arrows */
+/* Navigation arrows */
 
 .arrow-button {
     display: grid;
@@ -429,21 +434,20 @@ h3 {
     background: var(--accent);
     color: var(--accent-text);
 
-    font-size: 1.3rem;
+    font-size: 1.35rem;
     line-height: 1;
 
     transition:
         transform 0.2s ease,
-        opacity 0.2s ease;
+        background-color 0.2s ease;
 }
 
-.arrow-button:not(:disabled):hover {
+.arrow-button:hover {
     transform: scale(1.08);
 }
 
-.arrow-button:disabled {
-    opacity: 0.35;
-    cursor: default;
+.arrow-button:active {
+    transform: scale(0.95);
 }
 
 .previous-button {
@@ -461,7 +465,7 @@ h3 {
 }
 
 
-/* Horizontally scrolling project track */
+/* Scrollable fallback without JavaScript */
 
 .project-track {
     grid-column: 1 / -1;
@@ -477,43 +481,14 @@ h3 {
     list-style: none;
 
     margin: 0;
-    padding: 0.75rem 0 1rem;
+    padding: 0.75rem 0;
 
     overflow-x: auto;
-    overscroll-behavior-inline: contain;
 
     scroll-snap-type: x mandatory;
+    overscroll-behavior-inline: contain;
 
     scrollbar-color: var(--dim-grey) var(--background);
-}
-
-
-/* Space at either end allows the first and last
-   project cards to be centered. */
-
-.project-track::before,
-.project-track::after {
-    content: "";
-
-    flex: 0 0 max(
-        0px,
-        calc(
-            (100% - var(--card-width)) / 2
-            - var(--card-gap)
-        )
-    );
-}
-
-
-/* Hide the scrollbar when JavaScript navigation
-   is available. Native scrolling still works. */
-
-.project-carousel.is-enhanced .project-track {
-    scrollbar-width: none;
-}
-
-.project-carousel.is-enhanced .project-track::-webkit-scrollbar {
-    display: none;
 }
 
 
@@ -536,9 +511,9 @@ h3 {
     flex: 1;
 
     min-width: 0;
-    min-height: 22rem;
+    min-height: 20rem;
 
-    padding: clamp(1.1rem, 2vw, 1.6rem);
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
 
     background: var(--surface);
     border-radius: var(--radius);
@@ -546,40 +521,144 @@ h3 {
     transform-origin: center;
 
     transition:
-        transform 0.35s ease,
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
         background-color 0.25s ease;
 }
 
 
-/* Centered card */
+/* Infinite carousel layout */
 
-.project-carousel.is-enhanced
-.project-card[data-distance="0"] article {
+.project-carousel.is-enhanced .project-track {
+    display: grid;
+
+    grid-template-columns: var(--card-width);
+
+    justify-content: center;
+    align-items: stretch;
+
+    gap: 0;
+
+    overflow: hidden;
+    overflow: clip;
+
+    scroll-snap-type: none;
+
+    touch-action: pan-y pinch-zoom;
+
+    scrollbar-width: none;
+}
+
+.project-carousel.is-enhanced .project-track::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* Each card occupies the same central grid position.
+   JavaScript moves cards into their assigned slots. */
+
+.project-carousel.is-enhanced .project-card {
+    grid-area: 1 / 1;
+
+    width: 100%;
+
+    --slot: 0;
+
+    transform: translateX(
+        calc(var(--slot) * (100% + var(--card-gap)))
+    );
+
+    transition:
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.3s ease;
+
+    opacity: 0;
+
+    pointer-events: none;
+}
+
+
+/* Center card */
+
+.project-card[data-slot="0"] {
+    --slot: 0;
+}
+
+.project-carousel.is-enhanced .project-card[data-slot="0"] {
+    opacity: 1;
+    z-index: 3;
+
+    pointer-events: auto;
+}
+
+.project-card[data-slot="0"] article {
     transform: scale(1);
 }
 
 
-/* Cards immediately next to the centered card */
+/* Left neighboring card */
 
-.project-carousel.is-enhanced
-.project-card[data-distance="1"] article {
+.project-card[data-slot="-1"] {
+    --slot: -1;
+}
+
+.project-carousel.is-enhanced .project-card[data-slot="-1"] {
+    --slot: -1;
+
+    opacity: 1;
+    z-index: 2;
+
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+
+/* Right neighboring card */
+
+.project-card[data-slot="1"] {
+    --slot: 1;
+}
+
+.project-carousel.is-enhanced .project-card[data-slot="1"] {
+    --slot: 1;
+
+    opacity: 1;
+    z-index: 2;
+
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+
+/* Reduce the size of the neighboring cards slightly. */
+
+.project-card[data-slot="-1"] article,
+.project-card[data-slot="1"] article {
     transform: scale(0.94);
 }
 
 
-/* Cards farther away from the centered card */
+/* Offscreen cards are positioned for the next rotation. */
 
-.project-carousel.is-enhanced
-.project-card[data-distance="2"] article {
-    transform: scale(0.87);
+.project-carousel.is-enhanced .project-card[data-slot="-2"] {
+    --slot: -2;
+}
+
+.project-carousel.is-enhanced .project-card[data-slot="2"] {
+    --slot: 2;
+}
+
+.project-card[data-slot="-2"] article,
+.project-card[data-slot="2"] article {
+    transform: scale(0.88);
 }
 
 
-/* Keep keyboard-focused content at full size */
+/* Prevent cards from visibly crossing the entire
+   carousel when wrapping around to the opposite side. */
 
-.project-carousel.is-enhanced
-.project-card:focus-within article {
-    transform: scale(1);
+.project-carousel.is-enhanced .project-card.is-jumping,
+.project-carousel.is-enhanced .project-card.is-jumping article {
+    transition: none;
 }
 
 
@@ -588,37 +667,27 @@ h3 {
 .project-type {
     color: var(--muted);
 
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: 600;
 
-    margin-bottom: 1.15rem;
+    margin-bottom: 1.2rem;
 }
 
 .project-card h3 {
-    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
 
     line-height: 1.25;
 
-    margin-bottom: 0.9rem;
+    margin-bottom: 1rem;
 }
 
 .project-card article > p:not(.project-type) {
-    font-size: 0.95rem;
+    font-size: 1rem;
     line-height: 1.65;
 
-    margin-bottom: 1rem;
+    margin-bottom: 0;
 
     overflow-wrap: anywhere;
-}
-
-.case-link {
-    margin-top: auto;
-
-    align-self: flex-start;
-
-    color: var(--text);
-
-    font-size: 0.9rem;
 }
 
 
@@ -750,7 +819,7 @@ h3 {
 
 
 /* ========================================
-   CASE STUDY PAGES
+   CASE STUDY PAGE STYLES
    ======================================== */
 
 .case-main {
@@ -798,13 +867,11 @@ h3 {
 
 .case-meta dt {
     color: var(--muted);
-
     font-size: 0.85rem;
 }
 
 .case-meta dd {
     margin: 0.25rem 0 0;
-
     font-weight: 600;
 }
 
@@ -851,7 +918,6 @@ h3 {
 
 .process-steps strong {
     display: block;
-
     margin-bottom: 0.35rem;
 }
 
@@ -867,7 +933,6 @@ h3 {
 
 .process-figure figcaption {
     font-size: 0.88rem;
-
     color: var(--muted);
 
     margin-top: 0.8rem;
@@ -893,7 +958,8 @@ h3 {
 
     :root {
         --gutter: 2rem;
-        --card-width: 70%;
+        --card-width: 65%;
+        --card-gap: 1rem;
     }
 
     .skills-grid,
@@ -902,11 +968,10 @@ h3 {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-
-    /* Move the navigation arrows to the sides. */
-
     .project-carousel.is-enhanced {
         grid-template-columns: 44px minmax(0, 1fr) 44px;
+
+        gap: 0.75rem;
     }
 
     .project-carousel.is-enhanced .project-track {
@@ -936,12 +1001,11 @@ h3 {
 @media (min-width: 48rem) {
 
     :root {
-        --card-width: 46%;
+        --card-width: 48%;
     }
 
     .header-inner nav {
         order: 0;
-
         width: auto;
 
         margin-left: auto;
@@ -988,8 +1052,9 @@ h3 {
 
     :root {
         --gutter: 3rem;
-        --card-gap: 0.85rem;
-        --card-width: 31%;
+
+        --card-width: 32%;
+        --card-gap: 1rem;
     }
 
     .header-inner {
@@ -1005,8 +1070,12 @@ h3 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
+    .project-carousel.is-enhanced {
+        gap: 1rem;
+    }
+
     .project-card article {
-        min-height: 23rem;
+        min-height: 22rem;
     }
 
 }
@@ -1017,25 +1086,15 @@ h3 {
 @media (min-width: 80rem) {
 
     :root {
-        --card-gap: 0.65rem;
-
-        --card-width: calc(
-            (100% - 4 * var(--card-gap)) / 5
-        );
+        --card-gap: 1.25rem;
     }
 
     .project-card article {
-        min-height: 24rem;
-
-        padding: 1rem;
+        padding: 1.75rem;
     }
 
     .project-card h3 {
-        font-size: 1.15rem;
-    }
-
-    .project-card article > p:not(.project-type) {
-        font-size: 0.9rem;
+        font-size: 1.55rem;
     }
 
 }
@@ -1053,13 +1112,13 @@ h3 {
 
     body,
     .theme-toggle,
+    .project-card,
     .project-card article,
     .arrow-button {
-        transition: none;
+        transition: none !important;
     }
 
 }
-
 
 @media (forced-colors: active) {
 

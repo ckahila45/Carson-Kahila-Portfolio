@@ -1,70 +1,265 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const body = document.body;
-    const headerNavigation = document.querySelector(".header-navigation");
-    const savedTheme = localStorage.getItem("theme");
+(() => {
+    'use strict';
 
-    if (savedTheme === "light") {
-        body.classList.add("light-mode");
+
+    // ========================================
+    // LIGHT AND DARK MODE
+    // ========================================
+
+    // Keep the visitor's theme preference across pages
+    // when local storage is available.
+
+    const root = document.documentElement;
+    const themeButton = document.querySelector('.theme-toggle');
+
+    let theme = 'dark';
+
+    try {
+        if (localStorage.getItem('theme') === 'light') {
+            theme = 'light';
+        }
+    } catch {
+        // The default theme still works if storage is blocked.
     }
 
-    const themeButton = document.createElement("button");
-    themeButton.className = "theme-toggle";
-    themeButton.type = "button";
-    themeButton.setAttribute("aria-label", "Toggle light and dark mode");
 
-    const updateThemeButton = () => {
-        themeButton.textContent = body.classList.contains("light-mode")
-            ? "Dark Mode"
-            : "Light Mode";
-    };
+    // Apply the current theme.
 
-    updateThemeButton();
+    function applyTheme(value) {
+        theme = value;
+        root.dataset.theme = value;
 
-    if (headerNavigation) {
-        headerNavigation.appendChild(themeButton);
+        if (themeButton) {
+            themeButton.setAttribute(
+                'aria-pressed',
+                String(value === 'light')
+            );
+
+            themeButton.hidden = false;
+        }
     }
 
-    themeButton.addEventListener("click", () => {
-        body.classList.toggle("light-mode");
+    applyTheme(theme);
 
-        const currentTheme = body.classList.contains("light-mode")
-            ? "light"
-            : "dark";
 
-        localStorage.setItem("theme", currentTheme);
-        updateThemeButton();
-    });
+    // Switch between light and dark mode.
+
+    if (themeButton) {
+        themeButton.addEventListener('click', () => {
+
+            applyTheme(theme === 'dark' ? 'light' : 'dark');
+
+            try {
+                localStorage.setItem('theme', theme);
+            } catch {
+                // Local storage is optional.
+            }
+
+        });
+    }
+
+
+    // ========================================
+    // PROJECT CAROUSEL
+    // ========================================
+
+    // The carousel is a horizontally scrollable list
+    // without JavaScript.
+    //
+    // Buttons supplement native touch, trackpad,
+    // scrollbar, and keyboard scrolling.
+
+    const track = document.querySelector('#project-track');
+    const controls = document.querySelector('.carousel-controls');
+    const previous = document.querySelector('[data-prev]');
+    const next = document.querySelector('[data-next]');
+    const status = document.querySelector('.carousel-status');
+
+
+    // Stop if the current page does not contain a carousel.
+
+    if (!track || !controls || !previous || !next || !status) {
+        return;
+    }
+
+
+    // Collect all project cards.
+
+    const cards = Array.from(
+        track.querySelectorAll('.project-card')
+    );
+
+
+    // Check the visitor's reduced-motion preference.
 
     const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
+        '(prefers-reduced-motion: reduce)'
+    );
 
-    if (window.ScrollReveal && !reducedMotion) {
-        const reveal = ScrollReveal({
-            distance: "18px",
-            duration: 700,
-            easing: "ease-out",
-            reset: false,
-            viewFactor: 0.15
-        });
+    const tolerance = 3;
 
-        reveal.reveal(".header-image", {
-            origin: "left"
-        });
+    let frame = 0;
 
-        reveal.reveal(".header-content", {
-            origin: "right"
-        });
 
-        reveal.reveal("main > section", {
-            origin: "bottom",
-            interval: 120
-        });
+    // ========================================
+    // UPDATE CAROUSEL CONTROLS
+    // ========================================
 
-        reveal.reveal("article", {
-            origin: "bottom",
-            interval: 80,
-            distance: "12px"
-        });
+    function updateControls() {
+
+        const maxScroll = Math.max(
+            0,
+            track.scrollWidth - track.clientWidth
+        );
+
+
+        // Disable the previous button at the beginning.
+
+        previous.disabled = track.scrollLeft <= tolerance;
+
+
+        // Disable the next button at the end.
+
+        next.disabled = track.scrollLeft >= maxScroll - tolerance;
+
+
+        // Determine which cards are fully visible.
+
+        const viewport = track.getBoundingClientRect();
+
+        const fullyVisible = cards.map((card, index) => {
+
+            const rect = card.getBoundingClientRect();
+
+            return rect.left >= viewport.left - tolerance &&
+                rect.right <= viewport.right + tolerance
+                ? index + 1
+                : 0;
+
+        }).filter(Boolean);
+
+
+        // Update the visible project counter.
+
+        const label = fullyVisible.length > 1
+            ? `Projects ${fullyVisible[0]}–${fullyVisible[fullyVisible.length - 1]} of ${cards.length}`
+            : fullyVisible.length === 1
+                ? `Project ${fullyVisible[0]} of ${cards.length}`
+                : '';
+
+
+        // Only update the status when it changes.
+
+        if (label && status.textContent !== label) {
+            status.textContent = label;
+        }
+
     }
-});
+
+
+    // ========================================
+    // CAROUSEL MOVEMENT
+    // ========================================
+
+    function move(direction) {
+
+        const maxScroll = Math.max(
+            0,
+            track.scrollWidth - track.clientWidth
+        );
+
+        const origin = cards[0].offsetLeft;
+
+
+        // Calculate the scroll position of each card.
+
+        const stops = [
+            ...new Set(
+                cards.map(card =>
+                    Math.min(
+                        maxScroll,
+                        card.offsetLeft - origin
+                    )
+                )
+            )
+        ];
+
+        const current = track.scrollLeft;
+
+
+        // Find the next or previous card position.
+
+        const target = direction > 0
+            ? stops.find(stop => stop > current + tolerance)
+            : [...stops].reverse().find(
+                stop => stop < current - tolerance
+            );
+
+
+        // Scroll to the target position.
+        // Disable animated scrolling when reduced motion
+        // is enabled.
+
+        track.scrollTo({
+            left: target ?? (direction > 0 ? maxScroll : 0),
+            behavior: reducedMotion.matches ? 'instant' : 'smooth'
+        });
+
+    }
+
+
+    // ========================================
+    // EVENT LISTENERS
+    // ========================================
+
+    // Previous project button.
+
+    previous.addEventListener('click', () => move(-1));
+
+
+    // Next project button.
+
+    next.addEventListener('click', () => move(1));
+
+
+    
+
+    track.addEventListener('scroll', () => {
+
+        if (frame) {
+            return;
+        }
+
+        frame = requestAnimationFrame(() => {
+
+            frame = 0;
+            updateControls();
+
+        });
+
+    }, { passive: true });
+
+
+    
+
+    if ('ResizeObserver' in window) {
+
+        new ResizeObserver(updateControls).observe(track);
+
+    } else {
+
+        window.addEventListener('resize', updateControls);
+
+    }
+
+
+    // ========================================
+    // INITIALIZE CAROUSEL
+    // ========================================
+
+    controls.hidden = false;
+    status.hidden = false;
+
+    updateControls();
+
+})();
